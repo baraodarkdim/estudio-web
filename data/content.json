@@ -1,0 +1,170 @@
+{
+  "hero": {
+    "eyebrow": "Estúdio Criativo de Produção · São Paulo",
+    "line1": "SEU PROJETO",
+    "line2": "MERECE",
+    "line3": "PRODUÇÃO.",
+    "description": "Foto, vídeo e conteúdo com <strong>identidade real</strong> — para marcas e criadores que entendem que a imagem que constroem hoje é o que vende amanhã.",
+    "cta1Text": "Ver Portfólio",
+    "cta1Href": "#portfolio",
+    "cta2Text": "Conhecer Pacotes",
+    "cta2Href": "#pricing"
+  },
+  "stats": [
+    { "value": 300, "suffix": "+", "label": "Projetos Entregues" },
+    { "value": 120, "suffix": "+", "label": "Clientes Atendidos" },
+    { "value": 4,   "suffix": "+", "label": "Anos de Estúdio" },
+    { "value": 98,  "suffix": "%", "label": "de Satisfação" }
+  ],
+  "marquee": ["FOTO","VÍDEO","REELS","ENSAIOS","EVENTOS","PODCAST","MARCA","CORPORATIVO","EDITORIAL","MOTION"],
+  "portfolio": [
+    { "id": 1, "title": "Editorial Moda SP",   "category": "Foto · Direção de Arte",  "mediaUrl": null, "mediaType": "image", "bgGradient": "linear-gradient(135deg,#140000 0%,#2a0000 40%,#080810 100%)" },
+    { "id": 2, "title": "Podcast Mentalidade", "category": "Vídeo · Produção Completa","mediaUrl": null, "mediaType": "video", "bgGradient": "linear-gradient(160deg,#080808 0%,#161616 50%,#0a0000 100%)" },
+    { "id": 3, "title": "Personal Brand CEO",  "category": "Foto · Estúdio",          "mediaUrl": null, "mediaType": "image", "bgGradient": "linear-gradient(135deg,#0a0000 0%,#1a0000 45%,#050510 100%)" },
+    { "id": 4, "title": "Summit Tech 2025",    "category": "Vídeo · Evento",          "mediaUrl": null, "mediaType": "video", "bgGradient": "linear-gradient(135deg,#120000 0%,#200000 50%,#0a0a14 100%)" },
+    { "id": 5, "title": "Product Shot Pack",   "category": "Foto · E-commerce",       "mediaUrl": null, "mediaType": "image", "bgGradient": "linear-gradient(135deg,#0d0000 0%,#1a0800 50%,#0a000a 100%)" }
+  ],
+  "services": [
+    {
+      "id": 1, "number": "01",
+      "title1": "ENSAIO", "title2": "FOTOGRÁFICO",
+      "description": "Fotos que comunicam antes mesmo de qualquer palavra. Para pessoal, marca, produto ou editorial — com direção de arte completa.",
+      "tags": ["Personal Brand","Produto","Editorial","Corporativo"]
+    },
+    {
+      "id": 2, "number": "02",
+      "title1": "PRODUÇÃO", "title2": "DE VÍDEO",
+      "description": "Da gravação à entrega: roteiro, captação profissional, edição e finalização. Vídeos institucionais, reels, cases e muito mais.",
+      "tags": ["Institucional","Reels","YouTube","Cases"]
+    },
+    {
+      "id": 3, "number": "03",
+      "title1": "CONTEÚDO", "title2": "PARA MARCAS",
+      "description": "Estratégia visual de redes sociais com fotos e vídeos que constroem identidade. Consistência que vira referência no nicho.",
+      "tags": ["Instagram","TikTok","Feed","Branding"]
+    },
+    {
+      "id": 4, "number": "04",
+      "title1": "PODCAST", "title2": "& ÁUDIO",
+      "description": "Estúdio acústico completo para gravação de podcasts, entrevistas e conteúdo em áudio com qualidade de broadcast.",
+      "tags": ["Podcast","Entrevistas","Áudio Pro"]
+    },
+    {
+      "id": 5, "number": "05",
+      "title1": "COBERTURA", "title2": "DE EVENTOS",
+      "description": "Foto e vídeo para eventos corporativos, lançamentos, workshops e confraternizações. Registro profissional que preserva cada momento.",
+      "tags": ["Corporativo","Lançamentos","Social"]
+    },
+    {
+      "id": 6, "number": "06",
+      "title1": "ALUGUEL", "title2": "DE ESTÚDIO",
+      "description": "Espaço equipado disponível por hora ou diária. Ciclorama, iluminação profissional e suporte técnico — você traz a criatividade.",
+      "tags": ["Ciclorama","Iluminação","Por Hora"]
+    }
+  ],
+  "testimonials": [
+    {
+      "id": 1,
+      "text": "O E Studio transformou completamente a imagem da minha marca. As fotos têm uma direção de arte incrível e os vídeos converteram como nunca. Equipe atenciosa e profissional do início ao fim.",
+      "author": "Camila Barros",
+      "role": "CEO · Marca de Moda",
+      "initials": "CB"
+    },
+    {
+      "id": 2,
+      "text": "Gravamos o primeiro episódio do nosso podcast aqui e nunca mais saímos. A qualidade de áudio e vídeo é absurda. O espaço inspira e a equipe faz tudo fluir sem estresse.",
+      "author": "Rafael Souza",
+      "role": "Podcaster · 95K seguidores",
+      "initials": "RS"
+    },
+    {
+      "id": 3,
+      "text": "Contratamos o E Studio para cobrir nosso evento corporativo e a entrega superou todas as expectativas. As imagens viraram referência dentro da empresa. Recomendo sem hesitar.",
+      "author": "Tatiane Moura",
+      "role": "Head de Mkt · Empresa Tech",
+      "initials": "TM"
+    }
+  ],
+  "pricing": [
+    {
+      "id": 1,
+      "plan": "Essencial",
+      "price": "897",
+      "period": "sessão única · até 3h",
+      "description": "Ideal para quem quer começar com o pé direito: um ensaio ou sessão de vídeo completa com entrega profissional.",
+      "featured": false,
+      "features": [
+        { "text": "Até 3h de estúdio",          "included": true },
+        { "text": "Direção de arte inclusa",     "included": true },
+        { "text": "30 fotos tratadas ou 1 vídeo","included": true },
+        { "text": "Entrega em até 7 dias",       "included": true },
+        { "text": "1 rodada de revisão",         "included": true },
+        { "text": "Conteúdo para redes",         "included": false },
+        { "text": "Pacote de reels",             "included": false }
+      ],
+      "ctaText": "Quero Este Pacote",
+      "ctaHref": "#contact"
+    },
+    {
+      "id": 2,
+      "plan": "Studio Pro",
+      "price": "2.497",
+      "period": "por mês · produção contínua",
+      "description": "Para marcas que precisam de presença visual consistente e conteúdo que realmente comunica mês a mês.",
+      "featured": true,
+      "features": [
+        { "text": "2 sessões/mês (foto + vídeo)", "included": true },
+        { "text": "60 fotos tratadas/mês",        "included": true },
+        { "text": "4 reels produzidos",           "included": true },
+        { "text": "Planejamento de conteúdo",     "included": true },
+        { "text": "Revisões ilimitadas",          "included": true },
+        { "text": "Entrega prioritária",          "included": true },
+        { "text": "Relatório de performance",     "included": true }
+      ],
+      "ctaText": "Quero Este Pacote",
+      "ctaHref": "#contact"
+    },
+    {
+      "id": 3,
+      "plan": "Corporativo",
+      "price": "",
+      "priceDisplay": "Sob\nMedida",
+      "period": "projetos · eventos · marcas",
+      "description": "Para empresas e agências que precisam de produção completa, cobertura de eventos ou projetos de maior escala.",
+      "featured": false,
+      "features": [
+        { "text": "Briefing e pré-produção",      "included": true },
+        { "text": "Equipe dedicada",              "included": true },
+        { "text": "Cobertura de eventos",         "included": true },
+        { "text": "Vídeo institucional completo", "included": true },
+        { "text": "White label para agências",    "included": true },
+        { "text": "SLA garantido",                "included": true },
+        { "text": "Contrato flexível",            "included": true }
+      ],
+      "ctaText": "Solicitar Proposta",
+      "ctaHref": "#contact"
+    }
+  ],
+  "cta": {
+    "line1": "VAMOS",
+    "highlight": "CRIAR",
+    "line2": "ALGO",
+    "line3": "JUNTOS?",
+    "description": "Sua marca merece uma produção à altura. Agende uma conversa sem compromisso e descubra o que o E Studio pode fazer por você.",
+    "btn1Text": "Agendar no WhatsApp",
+    "btn1Href": "https://wa.me/5511999999999",
+    "btn2Text": "Enviar E-mail",
+    "btn2Href": "mailto:contato@estudio.com"
+  },
+  "contact": {
+    "whatsapp": "5511999999999",
+    "email": "contato@estudio.com",
+    "instagram": "",
+    "youtube": "",
+    "address": "São Paulo, SP"
+  },
+  "footer": {
+    "tagline": "Estúdio criativo de foto, vídeo e conteúdo para marcas e criadores que levam a imagem a sério.",
+    "copyright": "© 2025 E Studio. Produção com propósito."
+  }
+}

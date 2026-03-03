@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E Studio — Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0a0a0a;--surface:#131313;--surface-2:#1a1a1a;--red:#CC0000;--red-h:#FF2020;--border:rgba(255,255,255,.07);--text:#fff;--muted:#666;--font:'Syne',sans-serif}
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px}
+    /* ── LOGIN ── */
+    #login-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999;flex-direction:column;gap:32px}
+    #login-screen.hidden{display:none}
+    .login-logo{display:flex;align-items:center;gap:8px}
+    .login-e{width:28px;height:28px;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+    .login-word{font-size:32px;font-weight:800;letter-spacing:3px}
+    .login-box{background:var(--surface);border:1px solid var(--border);padding:40px;width:340px}
+    .login-box h2{font-size:18px;font-weight:700;margin-bottom:8px}
+    .login-box p{color:var(--muted);font-size:13px;margin-bottom:28px}
+    .login-box input{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:var(--font);font-size:14px;padding:12px 16px;outline:none;transition:border-color .2s;margin-bottom:12px}
+    .login-box input:focus{border-color:var(--red)}
+    .login-box button{width:100%;background:var(--red);color:#fff;font-family:var(--font);font-weight:800;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;padding:14px;border:none;cursor:pointer;transition:background .2s}
+    .login-box button:hover{background:var(--red-h)}
+    .login-error{color:var(--red-h);font-size:12px;margin-top:8px;min-height:18px}
+    /* ── APP LAYOUT ── */
+    #app{height:100%;display:flex;flex-direction:column}
+    #app.hidden{display:none}
+    .top-bar{height:60px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;flex-shrink:0;position:sticky;top:0;z-index:100}
+    .top-logo{display:flex;align-items:center;gap:6px;text-decoration:none}
+    .top-e{width:20px;height:20px;border:1.5px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#fff;flex-shrink:0}
+    .top-word{font-size:18px;font-weight:800;letter-spacing:2px;color:#fff}
+    .top-word .r{color:var(--red-h)}
+    .top-sep{flex:1}
+    .top-actions{display:flex;align-items:center;gap:10px}
+    .btn-sm{padding:8px 16px;font-family:var(--font);font-weight:700;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;border:none;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+    .btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted)}
+    .btn-outline:hover{border-color:#fff;color:#fff}
+    .btn-red{background:var(--red);color:#fff}
+    .btn-red:hover{background:var(--red-h)}
+    .btn-ghost-sm{background:transparent;border:1px solid rgba(255,0,0,.3);color:var(--red-h)}
+    .btn-ghost-sm:hover{background:rgba(204,0,0,.1)}
+    .layout{display:flex;flex:1;overflow:hidden}
+    /* ── SIDEBAR ── */
+    .sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;flex-shrink:0}
+    .sidebar-group{padding:16px 12px 8px;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+    .sidebar-item{display:flex;align-items:center;gap:10px;padding:10px 16px;color:var(--muted);cursor:pointer;transition:all .2s;border-left:2px solid transparent;font-size:13px;font-weight:600}
+    .sidebar-item:hover{color:var(--text);background:rgba(255,255,255,.03)}
+    .sidebar-item.active{color:var(--text);background:rgba(204,0,0,.08);border-left-color:var(--red)}
+    .sidebar-item svg{width:16px;height:16px;flex-shrink:0}
+    /* ── CONTENT AREA ── */
+    .content-area{flex:1;overflow-y:auto;padding:32px}
+    .section-editor{display:none;max-width:900px;margin:0 auto}
+    .section-editor.active{display:block}
+    .editor-header{margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start}
+    .editor-title{font-size:22px;font-weight:800;margin-bottom:4px}
+    .editor-sub{font-size:13px;color:var(--muted)}
+    /* ── FORM ELEMENTS ── */
+    .form-group{margin-bottom:20px}
+    .form-row{display:grid;gap:16px}
+    .form-row.cols-2{grid-template-columns:1fr 1fr}
+    .form-row.cols-3{grid-template-columns:1fr 1fr 1fr}
+    label{display:block;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+    input[type=text],input[type=number],input[type=url],input[type=email],input[type=password],textarea,select{width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--text);font-family:var(--font);font-size:13px;padding:10px 14px;outline:none;transition:border-color .2s;resize:vertical}
+    input:focus,textarea:focus,select:focus{border-color:var(--red)}
+    textarea{min-height:90px;line-height:1.6}
+    select option{background:var(--surface-2)}
+    /* ── CARD ── */
+    .card{background:var(--surface);border:1px solid var(--border);padding:24px;margin-bottom:16px}
+    .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;cursor:pointer}
+    .card-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:10px}
+    .card-badge{background:var(--red);color:#fff;font-size:10px;font-weight:800;letter-spacing:1px;padding:2px 8px}
+    .card-actions{display:flex;gap:8px}
+    .collapse-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;padding:4px;transition:color .2s}
+    .collapse-btn:hover{color:var(--text)}
+    .card-body{overflow:hidden;transition:max-height .3s ease}
+    .card-body.collapsed{max-height:0!important;overflow:hidden}
+    /* ── TAGS INPUT ── */
+    .tags-wrap{display:flex;flex-wrap:wrap;gap:6px;background:var(--surface-2);border:1px solid var(--border);padding:8px;min-height:42px;cursor:text;transition:border-color .2s}
+    .tags-wrap:focus-within{border-color:var(--red)}
+    .tag-chip{background:rgba(204,0,0,.15);border:1px solid rgba(204,0,0,.3);color:var(--red-h);font-size:11px;font-weight:700;letter-spacing:1px;padding:3px 10px;display:flex;align-items:center;gap:6px}
+    .tag-chip button{background:none;border:none;color:inherit;cursor:pointer;font-size:14px;line-height:1;padding:0;opacity:.7}
+    .tag-chip button:hover{opacity:1}
+    .tags-input{background:none;border:none;outline:none;color:var(--text);font-family:var(--font);font-size:12px;min-width:120px;padding:2px 4px}
+    /* ── FEATURES LIST ── */
+    .feat-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+    .feat-item:last-child{border-bottom:none}
+    .feat-item input[type=text]{flex:1}
+    .feat-toggle{width:36px;height:20px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;position:relative;cursor:pointer;flex-shrink:0;transition:background .2s,border-color .2s}
+    .feat-toggle.on{background:var(--red);border-color:var(--red)}
+    .feat-toggle::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;background:#fff;border-radius:50%;transition:left .2s}
+    .feat-toggle.on::after{left:18px}
+    .feat-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px;transition:color .2s}
+    .feat-del:hover{color:var(--red-h)}
+    /* ── MEDIA UPLOAD ── */
+    .upload-zone{border:2px dashed var(--border);padding:32px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;position:relative}
+    .upload-zone:hover,.upload-zone.dragover{border-color:var(--red);background:rgba(204,0,0,.04)}
+    .upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer}
+    .upload-icon{font-size:32px;margin-bottom:8px}
+    .upload-zone p{color:var(--muted);font-size:13px}
+    .upload-zone strong{color:var(--red-h)}
+    .media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:16px}
+    .media-item{position:relative;aspect-ratio:1;background:var(--surface-2);overflow:hidden;cursor:pointer}
+    .media-thumb{width:100%;height:100%;object-fit:cover}
+    .media-thumb-vid{width:100%;height:100%;object-fit:cover}
+    .media-overlay{position:absolute;inset:0;background:rgba(0,0,0,.7);opacity:0;transition:opacity .2s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+    .media-item:hover .media-overlay{opacity:1}
+    .media-btn{font-family:var(--font);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:6px 12px;border:none;cursor:pointer}
+    .media-copy{background:var(--red);color:#fff}
+    .media-del{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff}
+    .media-copy:hover{background:var(--red-h)}
+    .media-del:hover{border-color:#fff}
+    .media-type-badge{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.7);color:#fff;font-size:9px;font-weight:700;letter-spacing:1px;padding:2px 6px}
+    .upload-progress{display:none;margin-top:12px}
+    .progress-bar{height:3px;background:var(--border);margin-top:4px}
+    .progress-fill{height:100%;background:var(--red);width:0%;transition:width .3s}
+    /* ── PORTFOLIO ITEM ── */
+    .p-media-preview{width:100%;aspect-ratio:16/9;background:var(--surface-2);display:flex;align-items:center;justify-content:center;margin-bottom:12px;overflow:hidden;position:relative}
+    .p-media-preview img,.p-media-preview video{width:100%;height:100%;object-fit:cover}
+    .p-media-placeholder{color:var(--muted);font-size:13px;text-align:center;padding:20px}
+    .p-media-actions{display:flex;gap:8px;margin-bottom:12px}
+    /* ── TOAST ── */
+    #toast{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+    .toast-msg{background:var(--surface);border:1px solid var(--border);padding:12px 20px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none;min-width:260px;border-left:3px solid var(--red)}
+    .toast-msg.show{opacity:1;transform:translateY(0);pointer-events:auto}
+    .toast-msg.ok{border-left-color:#22c55e}
+    .toast-dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0}
+    .toast-msg.ok .toast-dot{background:#22c55e}
+    /* ── MISC ── */
+    .section-divider{height:1px;background:var(--border);margin:28px 0}
+    .help-text{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+    .btn-add{background:transparent;border:1px dashed rgba(204,0,0,.4);color:var(--red-h);font-family:var(--font);font-weight:700;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;padding:10px 20px;cursor:pointer;width:100%;margin-top:12px;transition:all .2s}
+    .btn-add:hover{background:rgba(204,0,0,.05);border-color:var(--red)}
+    .color-preview{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;margin-right:4px}
+    .saving-indicator{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}
+    .dot-anim{width:6px;height:6px;background:var(--red);border-radius:50%;animation:pulse 1s ease infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+    .empty-state{text-align:center;padding:48px 24px;color:var(--muted)}
+    .empty-state svg{width:48px;height:48px;margin-bottom:16px;opacity:.3}
+    .stat-preview{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:16px}
+    .stat-prev-item{background:var(--red);padding:16px;text-align:center}
+    .stat-prev-n{font-size:28px;font-weight:800;line-height:1}
+    .stat-prev-l{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;opacity:.7;margin-top:2px}
+    input[type=range]{width:100%;accent-color:var(--red)}
+  </style>
+</head>
+<body>
+
+<!-- ── LOGIN ───────────────────────────────────────────────────────────── -->
+<div id="login-screen">
+  <div class="login-logo">
+    <span class="login-e">E</span>
+    <span class="login-word">STUDIO</span>
+  </div>
+  <div class="login-box">
+    <h2>Painel Admin</h2>
+    <p>Digite a senha para acessar o painel de edição.</p>
+    <input type="password" id="login-pass" placeholder="Senha" autocomplete="current-password">
+    <button id="login-btn">Entrar</button>
+    <div class="login-error" id="login-err"></div>
+  </div>
+</div>
+
+<!-- ── APP ─────────────────────────────────────────────────────────────── -->
+<div id="app" class="hidden">
+  <header class="top-bar">
+    <a href="/" target="_blank" class="top-logo">
+      <span class="top-e">E</span>
+      <span class="top-word">STUDIO</span>
+    </a>
+    <div class="top-sep"></div>
+    <div class="saving-indicator" id="saving-indicator" style="display:none">
+      <span class="dot-anim"></span> Salvando...
+    </div>
+    <div class="top-actions">
+      <a href="/" target="_blank" class="btn-sm btn-outline">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        Ver Site
+      </a>
+      <button class="btn-sm btn-red" id="save-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17,21 17,13 7,13 7,21"/><polyline points="7,3 7,8 15,8"/></svg>
+        Salvar Seção
+      </button>
+      <button class="btn-sm btn-ghost-sm" id="logout-btn">Sair</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-group">Página</div>
+      <div class="sidebar-item active" data-section="hero">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        Hero
+      </div>
+      <div class="sidebar-item" data-section="stats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Estatísticas
+      </div>
+      <div class="sidebar-item" data-section="marquee">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        Marquee
+      </div>
+      <div class="sidebar-item" data-section="portfolio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        Portfólio
+      </div>
+      <div class="sidebar-item" data-section="services">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M5.34 18.66l-1.41 1.41M20 12h2M2 12h2M19.07 19.07l-1.41-1.41M5.34 5.34l-1.41-1.41M12 20v2M12 2v2"/></svg>
+        Serviços
+      </div>
+      <div class="sidebar-item" data-section="testimonials">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        Depoimentos
+      </div>
+      <div class="sidebar-item" data-section="pricing">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Preços
+      </div>
+      <div class="sidebar-item" data-section="cta">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.83 19.79 19.79 0 01.22 4.33 2 2 0 012.22 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 9.91A16 16 0 0014.09 17.09l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        CTA
+      </div>
+      <div class="sidebar-group">Config</div>
+      <div class="sidebar-item" data-section="contact">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Contato
+      </div>
+      <div class="sidebar-item" data-section="media">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Mídia
+      </div>
+    </aside>
+
+    <!-- CONTENT -->
+    <main class="content-area" id="content-area">
+
+      <!-- ── HERO ── -->
+      <div class="section-editor active" id="editor-hero">
+        <div class="editor-header">
+          <div><div class="editor-title">Seção Hero</div><div class="editor-sub">Texto principal da página inicial</div></div>
+        </div>
+        <div class="form-group">
+          <label>Texto do eyebrow (acima do título)</label>
+          <input type="text" id="hero-eyebrow">
+        </div>
+        <div class="form-row cols-3">
+          <div class="form-group"><label>Linha 1 (branca)</label><input type="text" id="hero-line1"></div>
+          <div class="form-group"><label>Linha 2 (vermelha)</label><input type="text" id="hero-line2"></div>
+          <div class="form-group"><label>Linha 3 (ghost/contorno)</label><input type="text" id="hero-line3"></div>
+        </div>
+        <div class="form-group">
+          <label>Descrição <span style="color:var(--muted);font-size:10px;letter-spacing:0;text-transform:none">(aceita &lt;strong&gt;)</span></label>
+          <textarea id="hero-desc"></textarea>
+        </div>
+        <div class="section-divider"></div>
+        <div class="form-row cols-2">
+          <div class="form-group"><label>Botão 1 — Texto</label><input type="text" id="hero-cta1text"></div>
+          <div class="form-group"><label>Botão 1 — Link</label><input type="text" id="hero-cta1href"></div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group"><label>Botão 2 — Texto</label><input type="text" id="hero-cta2text"></div>
+          <div class="form-group"><label>Botão 2 — Link</label><input type="text" id="hero-cta2href"></div>
+        </div>
+      </div>
+
+      <!-- ── STATS ── -->
+      <div class="section-editor" id="editor-stats">
+        <div class="editor-header">
+          <div><div class="editor-title">Estatísticas</div><div class="editor-sub">4 números em destaque na barra vermelha</div></div>
+        </div>
+        <div id="stats-list"></div>
+      </div>
+
+      <!-- ── MARQUEE ── -->
+      <div class="section-editor" id="editor-marquee">
+        <div class="editor-header">
+          <div><div class="editor-title">Marquee</div><div class="editor-sub">Textos em loop na faixa animada</div></div>
+        </div>
+        <div id="marquee-tags-wrap" class="tags-wrap" tabindex="0">
+          <input class="tags-input" id="marquee-input" placeholder="Digite e pressione Enter...">
+        </div>
+        <p class="help-text">Clique no × para remover um item. Pressione Enter para adicionar.</p>
+        <div id="marquee-preview" style="margin-top:20px;overflow:hidden;border:1px solid var(--border);padding:14px;color:var(--muted);font-size:12px;letter-spacing:3px"></div>
+      </div>
+
+      <!-- ── PORTFOLIO ── -->
+      <div class="section-editor" id="editor-portfolio">
+        <div class="editor-header">
+          <div><div class="editor-title">Portfólio</div><div class="editor-sub">Até 5 projetos exibidos na grade</div></div>
+        </div>
+        <div id="portfolio-list"></div>
+        <button class="btn-add" id="portfolio-add">+ Adicionar Projeto</button>
+      </div>
+
+      <!-- ── SERVICES ── -->
+      <div class="section-editor" id="editor-services">
+        <div class="editor-header">
+          <div><div class="editor-title">Serviços</div><div class="editor-sub">6 cards de serviços oferecidos</div></div>
+        </div>
+        <div id="services-list"></div>
+      </div>
+
+      <!-- ── TESTIMONIALS ── -->
+      <div class="section-editor" id="editor-testimonials">
+        <div class="editor-header">
+          <div><div class="editor-title">Depoimentos</div><div class="editor-sub">3 depoimentos de clientes</div></div>
+        </div>
+        <div id="testimonials-list"></div>
+      </div>
+
+      <!-- ── PRICING ── -->
+      <div class="section-editor" id="editor-pricing">
+        <div class="editor-header">
+          <div><div class="editor-title">Preços</div><div class="editor-sub">3 planos de preço</div></div>
+        </div>
+        <div id="pricing-list"></div>
+      </div>
+
+      <!-- ── CTA ── -->
+      <div class="section-editor" id="editor-cta">
+        <div class="editor-header">
+          <div><div class="editor-title">Seção CTA</div><div class="editor-sub">Chamada para ação final da página</div></div>
+        </div>
+        <div class="form-row cols-4" style="grid-template-columns:1fr 1fr 1fr 1fr">
+          <div class="form-group"><label>Linha 1</label><input type="text" id="cta-line1"></div>
+          <div class="form-group"><label>Destaque (vermelho)</label><input type="text" id="cta-highlight"></div>
+          <div class="form-group"><label>Linha 2</label><input type="text" id="cta-line2"></div>
+          <div class="form-group"><label>Linha 3</label><input type="text" id="cta-line3"></div>
+        </div>
+        <div class="form-group"><label>Descrição</label><textarea id="cta-desc"></textarea></div>
+        <div class="section-divider"></div>
+        <div class="form-row cols-2">
+          <div class="form-group"><label>Botão 1 — Texto</label><input type="text" id="cta-btn1text"></div>
+          <div class="form-group"><label>Botão 1 — Link</label><input type="text" id="cta-btn1href"></div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group"><label>Botão 2 — Texto</label><input type="text" id="cta-btn2text"></div>
+          <div class="form-group"><label>Botão 2 — Link</label><input type="text" id="cta-btn2href"></div>
+        </div>
+      </div>
+
+      <!-- ── CONTACT ── -->
+      <div class="section-editor" id="editor-contact">
+        <div class="editor-header">
+          <div><div class="editor-title">Contato & Footer</div><div class="editor-sub">Links e informações de contato</div></div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group"><label>WhatsApp (só números)</label><input type="text" id="contact-whatsapp" placeholder="5511999999999"></div>
+          <div class="form-group"><label>E-mail</label><input type="email" id="contact-email"></div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group"><label>Instagram (sem @)</label><input type="text" id="contact-instagram" placeholder="estudio"></div>
+          <div class="form-group"><label>YouTube (URL completa)</label><input type="url" id="contact-youtube"></div>
+        </div>
+        <div class="form-group"><label>Endereço</label><input type="text" id="contact-address"></div>
+        <div class="section-divider"></div>
+        <div class="form-group"><label>Tagline do footer</label><textarea id="footer-tagline" style="min-height:60px"></textarea></div>
+        <div class="form-group"><label>Copyright</label><input type="text" id="footer-copyright"></div>
+      </div>
+
+      <!-- ── MEDIA ── -->
+      <div class="section-editor" id="editor-media">
+        <div class="editor-header">
+          <div><div class="editor-title">Biblioteca de Mídia</div><div class="editor-sub">Upload e gerenciamento de imagens e vídeos</div></div>
+          <button class="btn-sm btn-red" id="media-refresh-btn">Atualizar</button>
+        </div>
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" id="media-file-input" multiple accept="image/*,video/*">
+          <div class="upload-icon">📁</div>
+          <p><strong>Clique para selecionar</strong> ou arraste arquivos aqui</p>
+          <p style="margin-top:4px;font-size:12px">Imagens (JPG, PNG, WebP) · Vídeos (MP4, MOV, WebM) · Até 500MB</p>
+        </div>
+        <div class="upload-progress" id="upload-progress">
+          <div style="font-size:12px;color:var(--muted)">Enviando...</div>
+          <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        </div>
+        <div class="media-grid" id="media-grid"></div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ─── State ────────────────────────────────────────────────────────────────────
+let content = {};
+let activeSection = 'hero';
+let marqueeItems = [];
+
+// ─── Utils ───────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const qs = sel => document.querySelector(sel);
+
+function toast(msg, ok=true){
+  const el = document.createElement('div');
+  el.className = 'toast-msg' + (ok ? ' ok' : '');
+  el.innerHTML = `<span class="toast-dot"></span>${msg}`;
+  $('toast').appendChild(el);
+  requestAnimationFrame(()=>el.classList.add('show'));
+  setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=>el.remove(),400); },3000);
+}
+
+function setSaving(v){
+  $('saving-indicator').style.display = v ? 'flex' : 'none';
+}
+
+// ─── Auth ─────────────────────────────────────────────────────────────────────
+async function checkAuth(){
+  const r = await fetch('/api/auth'); const d = await r.json();
+  if(d.authenticated){ showApp(); } else { $('login-screen').classList.remove('hidden'); }
+}
+
+async function login(){
+  const pass = $('login-pass').value;
+  $('login-err').textContent = '';
+  try {
+    const r = await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pass})});
+    const d = await r.json();
+    if(d.success){ showApp(); } else { $('login-err').textContent = 'Senha incorreta.'; }
+  } catch { $('login-err').textContent = 'Erro de conexão.'; }
+}
+
+async function logout(){
+  await fetch('/api/logout',{method:'POST'});
+  location.reload();
+}
+
+function showApp(){
+  $('login-screen').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  loadContent();
+}
+
+// ─── Content ──────────────────────────────────────────────────────────────────
+async function loadContent(){
+  try {
+    const r = await fetch('/api/content');
+    content = await r.json();
+    populateForms();
+  } catch { toast('Erro ao carregar conteúdo.',false); }
+}
+
+async function saveSection(){
+  setSaving(true);
+  const data = getSectionData(activeSection);
+  try {
+    const r = await fetch('/api/content',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ section: activeSection, data })
+    });
+    const d = await r.json();
+    if(d.success){ content[activeSection]=data; toast('Seção salva com sucesso!'); }
+    else { toast('Erro ao salvar: '+d.error,false); }
+  } catch { toast('Erro de conexão.',false); }
+  setSaving(false);
+}
+
+// ─── Populate Forms ───────────────────────────────────────────────────────────
+function populateForms(){
+  const h = content.hero||{};
+  $('hero-eyebrow').value = h.eyebrow||'';
+  $('hero-line1').value   = h.line1||'';
+  $('hero-line2').value   = h.line2||'';
+  $('hero-line3').value   = h.line3||'';
+  $('hero-desc').value    = h.description||'';
+  $('hero-cta1text').value= h.cta1Text||'';
+  $('hero-cta1href').value= h.cta1Href||'';
+  $('hero-cta2text').value= h.cta2Text||'';
+  $('hero-cta2href').value= h.cta2Href||'';
+
+  renderStatsEditor(content.stats||[]);
+  initMarquee(content.marquee||[]);
+  renderPortfolioEditor(content.portfolio||[]);
+  renderServicesEditor(content.services||[]);
+  renderTestimonialsEditor(content.testimonials||[]);
+  renderPricingEditor(content.pricing||[]);
+
+  const c = content.cta||{};
+  $('cta-line1').value     = c.line1||'';
+  $('cta-highlight').value = c.highlight||'';
+  $('cta-line2').value     = c.line2||'';
+  $('cta-line3').value     = c.line3||'';
+  $('cta-desc').value      = c.description||'';
+  $('cta-btn1text').value  = c.btn1Text||'';
+  $('cta-btn1href').value  = c.btn1Href||'';
+  $('cta-btn2text').value  = c.btn2Text||'';
+  $('cta-btn2href').value  = c.btn2Href||'';
+
+  const ct = content.contact||{};
+  $('contact-whatsapp').value = ct.whatsapp||'';
+  $('contact-email').value    = ct.email||'';
+  $('contact-instagram').value= ct.instagram||'';
+  $('contact-youtube').value  = ct.youtube||'';
+  $('contact-address').value  = ct.address||'';
+  const ft = content.footer||{};
+  $('footer-tagline').value   = ft.tagline||'';
+  $('footer-copyright').value = ft.copyright||'';
+}
+
+// ─── Get Section Data ─────────────────────────────────────────────────────────
+function getSectionData(section){
+  switch(section){
+    case 'hero': return {
+      eyebrow:  $('hero-eyebrow').value,
+      line1:    $('hero-line1').value,
+      line2:    $('hero-line2').value,
+      line3:    $('hero-line3').value,
+      description: $('hero-desc').value,
+      cta1Text: $('hero-cta1text').value, cta1Href: $('hero-cta1href').value,
+      cta2Text: $('hero-cta2text').value, cta2Href: $('hero-cta2href').value,
+    };
+    case 'stats': return getStatsData();
+    case 'marquee': return marqueeItems;
+    case 'portfolio': return getPortfolioData();
+    case 'services': return getServicesData();
+    case 'testimonials': return getTestimonialsData();
+    case 'pricing': return getPricingData();
+    case 'cta': return {
+      line1:$('cta-line1').value, highlight:$('cta-highlight').value,
+      line2:$('cta-line2').value, line3:$('cta-line3').value,
+      description:$('cta-desc').value,
+      btn1Text:$('cta-btn1text').value, btn1Href:$('cta-btn1href').value,
+      btn2Text:$('cta-btn2text').value, btn2Href:$('cta-btn2href').value,
+    };
+    case 'contact': return {
+      whatsapp:$('contact-whatsapp').value, email:$('contact-email').value,
+      instagram:$('contact-instagram').value, youtube:$('contact-youtube').value,
+      address:$('contact-address').value,
+    };
+    case 'footer': return {
+      tagline:$('footer-tagline').value, copyright:$('footer-copyright').value,
+    };
+    default: return {};
+  }
+}
+
+// ─── Stats Editor ─────────────────────────────────────────────────────────────
+function renderStatsEditor(stats){
+  $('stats-list').innerHTML = stats.map((s,i)=>`
+    <div class="card">
+      <div class="form-row cols-3">
+        <div class="form-group"><label>Valor</label>
+          <input type="number" class="stat-val" data-i="${i}" value="${s.value}">
+        </div>
+        <div class="form-group"><label>Sufixo (+, %)</label>
+          <input type="text" class="stat-suf" data-i="${i}" value="${s.suffix}" style="max-width:80px">
+        </div>
+        <div class="form-group"><label>Label</label>
+          <input type="text" class="stat-label" data-i="${i}" value="${s.label}">
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function getStatsData(){
+  const items = [];
+  document.querySelectorAll('.stat-val').forEach((el,i)=>{
+    items.push({
+      value:  +el.value,
+      suffix: document.querySelectorAll('.stat-suf')[i].value,
+      label:  document.querySelectorAll('.stat-label')[i].value,
+    });
+  });
+  return items;
+}
+
+// ─── Marquee ──────────────────────────────────────────────────────────────────
+function initMarquee(items){
+  marqueeItems = [...items];
+  renderMarqueeTags();
+}
+
+function renderMarqueeTags(){
+  const wrap = $('marquee-tags-wrap');
+  const input = $('marquee-input');
+  wrap.querySelectorAll('.tag-chip').forEach(el=>el.remove());
+  marqueeItems.forEach((item,i)=>{
+    const chip = document.createElement('div');
+    chip.className = 'tag-chip';
+    chip.innerHTML = `${item}<button data-i="${i}">×</button>`;
+    chip.querySelector('button').addEventListener('click',e=>{
+      e.stopPropagation();
+      marqueeItems.splice(+e.target.dataset.i,1);
+      renderMarqueeTags();
+    });
+    wrap.insertBefore(chip, input);
+  });
+  $('marquee-preview').textContent = marqueeItems.join('  ·  ');
+}
+
+// ─── Portfolio Editor ─────────────────────────────────────────────────────────
+function renderPortfolioEditor(items){
+  $('portfolio-list').innerHTML = '';
+  items.forEach((item,i) => addPortfolioCard(item, i));
+}
+
+function addPortfolioCard(item={}, i=null){
+  const id = item.id || Date.now();
+  if(i===null){ i = document.querySelectorAll('#portfolio-list .card').length; }
+  const div = document.createElement('div');
+  div.className = 'card';
+  div.dataset.id = id;
+  const hasMedia = item.mediaUrl;
+  div.innerHTML = `
+    <div class="card-header">
+      <div class="card-title">
+        <span class="card-badge">${i+1}</span>
+        <span>${item.title||'Novo Projeto'}</span>
+      </div>
+      <div class="card-actions">
+        <button class="collapse-btn" title="Expandir/Recolher">▾</button>
+        <button class="btn-sm btn-ghost-sm p-del" data-id="${id}">Remover</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="form-row cols-2">
+        <div class="form-group"><label>Título</label>
+          <input type="text" class="p-title" value="${item.title||''}">
+        </div>
+        <div class="form-group"><label>Categoria/Subtítulo</label>
+          <input type="text" class="p-cat" value="${item.category||''}">
+        </div>
+      </div>
+      <label style="display:block;margin-bottom:8px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)">Mídia</label>
+      <div class="p-media-preview" id="prev-${id}">
+        ${hasMedia
+          ? (item.mediaType==='video'
+              ? `<video src="${item.mediaUrl}" muted loop autoplay playsinline></video>`
+              : `<img src="${item.mediaUrl}" alt="">`)
+          : `<div class="p-media-placeholder">📷 Nenhuma mídia — placeholder de cor será exibido</div>`}
+      </div>
+      <div class="p-media-actions">
+        <button class="btn-sm btn-red p-upload-btn" data-id="${id}">Upload de Arquivo</button>
+        <input type="text" class="p-mediaurl" placeholder="ou cole uma URL aqui" value="${item.mediaUrl||''}" style="flex:1">
+        <select class="p-mediatype"><option value="image" ${item.mediaType==='image'?'selected':''}>Imagem</option><option value="video" ${item.mediaType==='video'?'selected':''}>Vídeo</option></select>
+      </div>
+      <input type="hidden" class="p-id" value="${id}">
+      <input type="hidden" class="p-bg" value="${item.bgGradient||''}">
+    </div>`;
+
+  div.querySelector('.collapse-btn').addEventListener('click',()=>{
+    const body = div.querySelector('.card-body');
+    body.classList.toggle('collapsed');
+    div.querySelector('.collapse-btn').textContent = body.classList.contains('collapsed') ? '▸' : '▾';
+  });
+  div.querySelector('.p-del').addEventListener('click',()=>div.remove());
+  div.querySelector('.p-upload-btn').addEventListener('click',()=>{
+    const inp = document.createElement('input');
+    inp.type='file'; inp.accept='image/*,video/*';
+    inp.addEventListener('change',async()=>{
+      if(!inp.files[0]) return;
+      const url = await uploadFile(inp.files[0]);
+      if(url){
+        div.querySelector('.p-mediaurl').value = url;
+        const type = url.match(/\.(mp4|webm|mov)/i) ? 'video' : 'image';
+        div.querySelector('.p-mediatype').value = type;
+        const prev = div.querySelector(`#prev-${id}`);
+        prev.innerHTML = type==='video'
+          ? `<video src="${url}" muted loop autoplay playsinline></video>`
+          : `<img src="${url}" alt="">`;
+      }
+    });
+    inp.click();
+  });
+  div.querySelector('.p-mediaurl').addEventListener('change', e=>{
+    const url = e.target.value;
+    const type = div.querySelector('.p-mediatype').value;
+    const prev = div.querySelector(`#prev-${id}`);
+    if(url) prev.innerHTML = type==='video'
+      ? `<video src="${url}" muted loop autoplay playsinline></video>`
+      : `<img src="${url}" alt="">`;
+  });
+  $('portfolio-list').appendChild(div);
+}
+
+function getPortfolioData(){
+  const items = [];
+  document.querySelectorAll('#portfolio-list .card').forEach(card=>{
+    items.push({
+      id:        +card.querySelector('.p-id').value,
+      title:     card.querySelector('.p-title').value,
+      category:  card.querySelector('.p-cat').value,
+      mediaUrl:  card.querySelector('.p-mediaurl').value||null,
+      mediaType: card.querySelector('.p-mediatype').value,
+      bgGradient:card.querySelector('.p-bg').value,
+    });
+  });
+  return items;
+}
+
+// ─── Services Editor ──────────────────────────────────────────────────────────
+function renderServicesEditor(services){
+  $('services-list').innerHTML = services.map((s,i)=>`
+    <div class="card" data-si="${i}">
+      <div class="card-header">
+        <div class="card-title"><span class="card-badge">${s.number}</span>${s.title1} ${s.title2}</div>
+        <button class="collapse-btn">▾</button>
+      </div>
+      <div class="card-body">
+        <div class="form-row cols-2">
+          <div class="form-group"><label>Título Linha 1</label><input type="text" class="svc-t1" value="${s.title1}"></div>
+          <div class="form-group"><label>Título Linha 2</label><input type="text" class="svc-t2" value="${s.title2}"></div>
+        </div>
+        <div class="form-group"><label>Descrição</label><textarea class="svc-desc">${s.description}</textarea></div>
+        <div class="form-group">
+          <label>Tags <span style="font-size:10px;color:var(--muted);text-transform:none;letter-spacing:0">(separadas por vírgula)</span></label>
+          <input type="text" class="svc-tags" value="${s.tags.join(', ')}">
+        </div>
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('#services-list .collapse-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const body = btn.closest('.card').querySelector('.card-body');
+      body.classList.toggle('collapsed');
+      btn.textContent = body.classList.contains('collapsed') ? '▸' : '▾';
+    });
+  });
+}
+
+function getServicesData(){
+  const items = [];
+  document.querySelectorAll('#services-list .card').forEach((card,i)=>{
+    const s = content.services[i]||{};
+    items.push({
+      id:s.id||i+1, number:s.number||String(i+1).padStart(2,'0'),
+      title1: card.querySelector('.svc-t1').value,
+      title2: card.querySelector('.svc-t2').value,
+      description: card.querySelector('.svc-desc').value,
+      tags: card.querySelector('.svc-tags').value.split(',').map(t=>t.trim()).filter(Boolean),
+    });
+  });
+  return items;
+}
+
+// ─── Testimonials Editor ──────────────────────────────────────────────────────
+function renderTestimonialsEditor(list){
+  $('testimonials-list').innerHTML = list.map((t,i)=>`
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="card-badge">${i+1}</span>${t.author}</div>
+        <button class="collapse-btn">▾</button>
+      </div>
+      <div class="card-body">
+        <div class="form-group"><label>Depoimento</label><textarea class="t-text" style="min-height:110px">${t.text}</textarea></div>
+        <div class="form-row cols-3">
+          <div class="form-group"><label>Nome</label><input type="text" class="t-author" value="${t.author}"></div>
+          <div class="form-group"><label>Cargo/Papel</label><input type="text" class="t-role" value="${t.role}"></div>
+          <div class="form-group"><label>Iniciais (avatar)</label><input type="text" class="t-init" value="${t.initials}" maxlength="3"></div>
+        </div>
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('#testimonials-list .collapse-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const body = btn.closest('.card').querySelector('.card-body');
+      body.classList.toggle('collapsed');
+      btn.textContent = body.classList.contains('collapsed') ? '▸' : '▾';
+    });
+  });
+}
+
+function getTestimonialsData(){
+  const items = [];
+  document.querySelectorAll('#testimonials-list .card').forEach((card,i)=>{
+    items.push({
+      id:i+1,
+      text:    card.querySelector('.t-text').value,
+      author:  card.querySelector('.t-author').value,
+      role:    card.querySelector('.t-role').value,
+      initials:card.querySelector('.t-init').value,
+    });
+  });
+  return items;
+}
+
+// ─── Pricing Editor ───────────────────────────────────────────────────────────
+function renderPricingEditor(plans){
+  $('pricing-list').innerHTML = plans.map((p,i)=>`
+    <div class="card" data-pi="${i}">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="card-badge" style="${p.featured?'background:var(--red)':''}">
+            ${p.featured?'⭐ ':''} ${p.plan}
+          </span>
+        </div>
+        <button class="collapse-btn">▾</button>
+      </div>
+      <div class="card-body">
+        <div class="form-row cols-3">
+          <div class="form-group"><label>Nome do Plano</label><input type="text" class="pc-plan" value="${p.plan}"></div>
+          <div class="form-group"><label>Preço (só números)</label><input type="text" class="pc-price" value="${p.price||''}" placeholder="2.497 ou vazio"></div>
+          <div class="form-group"><label>Período</label><input type="text" class="pc-period" value="${p.period}"></div>
+        </div>
+        <div class="form-group"><label>Descrição</label><textarea class="pc-desc">${p.description}</textarea></div>
+        <div class="form-row cols-2">
+          <div class="form-group"><label>Texto do botão</label><input type="text" class="pc-ctatext" value="${p.ctaText}"></div>
+          <div class="form-group"><label>Link do botão</label><input type="text" class="pc-ctahref" value="${p.ctaHref}"></div>
+        </div>
+        <div class="form-group">
+          <label>Destaque (borda vermelha + badge)</label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;margin-top:4px">
+            <input type="checkbox" class="pc-featured" ${p.featured?'checked':''}> Este plano é o destaque
+          </label>
+        </div>
+        <div class="section-divider"></div>
+        <label>Features</label>
+        <div class="pc-feats-list" id="feats-${i}">
+          ${p.features.map((f,fi)=>`
+            <div class="feat-item">
+              <div class="feat-toggle ${f.included?'on':''}" data-fi="${fi}"></div>
+              <input type="text" value="${f.text}" style="flex:1">
+              <button class="feat-del" title="Remover">×</button>
+            </div>`).join('')}
+        </div>
+        <button class="btn-add feat-add" style="margin-top:8px">+ Feature</button>
+      </div>
+    </div>`).join('');
+
+  document.querySelectorAll('.feat-toggle').forEach(t=>{
+    t.addEventListener('click',()=>t.classList.toggle('on'));
+  });
+  document.querySelectorAll('.feat-del').forEach(b=>{
+    b.addEventListener('click',()=>b.closest('.feat-item').remove());
+  });
+  document.querySelectorAll('.feat-add').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const list = b.previousElementSibling;
+      const div = document.createElement('div');
+      div.className = 'feat-item';
+      div.innerHTML = `<div class="feat-toggle on"></div><input type="text" placeholder="Nova feature" style="flex:1"><button class="feat-del">×</button>`;
+      div.querySelector('.feat-toggle').addEventListener('click', e=>e.target.classList.toggle('on'));
+      div.querySelector('.feat-del').addEventListener('click', ()=>div.remove());
+      list.appendChild(div);
+    });
+  });
+  document.querySelectorAll('#pricing-list .collapse-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const body = btn.closest('.card').querySelector('.card-body');
+      body.classList.toggle('collapsed');
+      btn.textContent = body.classList.contains('collapsed') ? '▸' : '▾';
+    });
+  });
+}
+
+function getPricingData(){
+  const plans = [];
+  document.querySelectorAll('#pricing-list .card').forEach((card,i)=>{
+    const feats = [];
+    card.querySelectorAll('.feat-item').forEach(fi=>{
+      feats.push({
+        text:     fi.querySelector('input[type=text]').value,
+        included: fi.querySelector('.feat-toggle').classList.contains('on'),
+      });
+    });
+    const price = card.querySelector('.pc-price').value;
+    plans.push({
+      id: i+1,
+      plan:        card.querySelector('.pc-plan').value,
+      price,
+      priceDisplay: price ? null : 'Sob\nMedida',
+      period:      card.querySelector('.pc-period').value,
+      description: card.querySelector('.pc-desc').value,
+      featured:    card.querySelector('.pc-featured').checked,
+      ctaText:     card.querySelector('.pc-ctatext').value,
+      ctaHref:     card.querySelector('.pc-ctahref').value,
+      features:    feats,
+    });
+  });
+  return plans;
+}
+
+// ─── Media Library ────────────────────────────────────────────────────────────
+async function loadMedia(){
+  const r = await fetch('/api/uploads');
+  const files = await r.json();
+  const grid = $('media-grid');
+  if(!files.length){
+    grid.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg><p>Nenhum arquivo enviado ainda.</p></div>';
+    return;
+  }
+  grid.innerHTML = files.map(f=>`
+    <div class="media-item" data-url="${f.url}" data-fn="${f.filename}">
+      ${f.type==='video'
+        ? `<video class="media-thumb-vid" src="${f.url}" muted></video>`
+        : `<img class="media-thumb" src="${f.url}" alt="">`}
+      <div class="media-type-badge">${f.type.toUpperCase()}</div>
+      <div class="media-overlay">
+        <button class="media-btn media-copy">Copiar URL</button>
+        <button class="media-btn media-del">Deletar</button>
+      </div>
+    </div>`).join('');
+
+  grid.querySelectorAll('.media-copy').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const url = b.closest('.media-item').dataset.url;
+      navigator.clipboard.writeText(location.origin+url).then(()=>toast('URL copiada!'));
+    });
+  });
+  grid.querySelectorAll('.media-del').forEach(b=>{
+    b.addEventListener('click', async()=>{
+      const item = b.closest('.media-item');
+      const fn = item.dataset.fn;
+      if(!confirm('Deletar este arquivo?')) return;
+      const r = await fetch('/api/uploads/'+fn,{method:'DELETE'});
+      const d = await r.json();
+      if(d.success){ item.remove(); toast('Arquivo deletado.'); }
+      else toast('Erro ao deletar.',false);
+    });
+  });
+}
+
+async function uploadFile(file){
+  const fd = new FormData(); fd.append('file', file);
+  $('upload-progress').style.display = 'block';
+  $('progress-fill').style.width = '30%';
+  try {
+    const r = await fetch('/api/upload',{method:'POST',body:fd});
+    $('progress-fill').style.width = '100%';
+    const d = await r.json();
+    setTimeout(()=>{ $('upload-progress').style.display='none'; $('progress-fill').style.width='0%'; },600);
+    if(d.success){ toast('Arquivo enviado!'); return d.url; }
+    else { toast('Erro: '+d.error, false); return null; }
+  } catch { toast('Erro no upload.',false); return null; }
+}
+
+// ─── Sidebar Navigation ───────────────────────────────────────────────────────
+document.querySelectorAll('.sidebar-item').forEach(item=>{
+  item.addEventListener('click',()=>{
+    document.querySelectorAll('.sidebar-item').forEach(i=>i.classList.remove('active'));
+    document.querySelectorAll('.section-editor').forEach(e=>e.classList.remove('active'));
+    item.classList.add('active');
+    activeSection = item.dataset.section;
+    document.getElementById('editor-'+activeSection).classList.add('active');
+    if(activeSection==='media') loadMedia();
+  });
+});
+
+// ─── Events ───────────────────────────────────────────────────────────────────
+$('login-btn').addEventListener('click', login);
+$('login-pass').addEventListener('keydown', e=>{ if(e.key==='Enter') login(); });
+$('logout-btn').addEventListener('click', logout);
+$('save-btn').addEventListener('click', saveSection);
+
+$('marquee-input').addEventListener('keydown', e=>{
+  if(e.key==='Enter'||e.key===','){
+    e.preventDefault();
+    const val = $('marquee-input').value.trim().replace(/,/g,'');
+    if(val){ marqueeItems.push(val); $('marquee-input').value=''; renderMarqueeTags(); }
+  }
+});
+
+$('portfolio-add').addEventListener('click',()=>{
+  const i = document.querySelectorAll('#portfolio-list .card').length;
+  addPortfolioCard({id:Date.now(),title:'Novo Projeto',category:'',mediaUrl:null,mediaType:'image'},i);
+});
+
+$('media-refresh-btn').addEventListener('click', loadMedia);
+
+// File upload zone
+const zone = $('upload-zone');
+const fileInput = $('media-file-input');
+zone.addEventListener('dragover',e=>{ e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragleave',()=>zone.classList.remove('dragover'));
+zone.addEventListener('drop',async e=>{
+  e.preventDefault(); zone.classList.remove('dragover');
+  const files = Array.from(e.dataTransfer.files);
+  for(const f of files){ await uploadFile(f); }
+  loadMedia();
+});
+fileInput.addEventListener('change',async()=>{
+  const files = Array.from(fileInput.files);
+  for(const f of files){ await uploadFile(f); }
+  fileInput.value='';
+  loadMedia();
+});
+
+// Save shortcut Cmd+S / Ctrl+S
+document.addEventListener('keydown', e=>{
+  if((e.metaKey||e.ctrlKey) && e.key==='s'){ e.preventDefault(); saveSection(); }
+});
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+checkAuth();
+</script>
+</body>
+</html>
