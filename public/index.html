@@ -154,12 +154,102 @@
     .ft-social a:hover{border-color:var(--red);color:#fff;background:var(--red)}
     .reveal{opacity:0;transform:translateY(30px);transition:opacity .75s ease,transform .75s cubic-bezier(.25,.46,.45,.94)}
     .reveal.in{opacity:1;transform:translateY(0)}
-    @media(max-width:900px){nav{padding:20px 24px}.nav-links{display:none}.hero{padding:0 24px 64px}.rec-badge{right:24px}.hero-bottom{flex-direction:column;align-items:flex-start;gap:32px}.hero-ctas{align-items:flex-start}.section{padding:80px 24px}.section-head{flex-direction:column;gap:24px}.portfolio-grid{grid-template-columns:1fr 1fr}.p-item:nth-child(n){grid-column:span 1!important;aspect-ratio:16/9}.services-grid{grid-template-columns:1fr}.t-grid{grid-template-columns:1fr}.t-card{border-right:none;border-bottom:1px solid var(--border)}.price-grid{grid-template-columns:1fr}.ft-top{flex-direction:column;gap:48px}.ft-links-wrap{gap:40px}.stats-bar{flex-wrap:wrap;gap:28px;padding:28px 24px}.stat-div{display:none}.cta-section{padding:100px 24px}.cta-btns{flex-direction:column;align-items:center}}
+
+    /* ── Hamburger ── */
+    .hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:6px;z-index:1001}
+    .hamburger span{display:block;width:24px;height:2px;background:var(--text);transition:transform .3s,opacity .3s}
+    .hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+    .hamburger.open span:nth-child(2){opacity:0}
+    .hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+    /* ── Mobile menu overlay ── */
+    .mobile-menu{position:fixed;inset:0;background:rgba(0,0,0,.97);z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;opacity:0;pointer-events:none;transition:opacity .3s}
+    .mobile-menu.open{opacity:1;pointer-events:all}
+    .mobile-menu a{font-family:var(--d);font-size:clamp(40px,10vw,64px);letter-spacing:2px;color:var(--tm);text-decoration:none;transition:color .2s;line-height:1.2}
+    .mobile-menu a:hover{color:var(--text)}
+    .mobile-menu .mobile-cta{margin-top:24px;background:var(--red);color:#fff;font-family:var(--b);font-weight:800;font-size:14px;letter-spacing:2px;text-transform:uppercase;padding:16px 40px;text-decoration:none}
+
+    /* ── Hide cursor on touch devices ── */
+    @media(hover:none){
+      html{cursor:auto}
+      #cur,#cur-ring{display:none}
+      .btn-fill,.btn-ghost,.btn-p,.nav-btn,.hamburger{cursor:pointer}
+    }
+
+    /* ── Tablet (≤ 900px) ── */
+    @media(max-width:900px){
+      nav{padding:20px 24px}
+      .nav-links,.nav-btn{display:none}
+      .hamburger{display:flex}
+      .hero{padding:0 24px 64px}
+      .rec-badge{right:24px;top:28px}
+      .hero-bottom{flex-direction:column;align-items:flex-start;gap:32px}
+      .hero-ctas{align-items:flex-start;flex-direction:row;flex-wrap:wrap}
+      .section{padding:80px 24px}
+      .section-head{flex-direction:column;gap:24px}
+      .portfolio-grid{grid-template-columns:1fr 1fr}
+      .p-item:nth-child(n){grid-column:span 1!important;aspect-ratio:16/9}
+      .services-grid{grid-template-columns:1fr 1fr}
+      .t-grid{grid-template-columns:1fr}
+      .t-card{border-right:none;border-bottom:1px solid var(--border)}
+      .price-grid{grid-template-columns:1fr}
+      .ft-top{flex-direction:column;gap:48px}
+      .ft-links-wrap{gap:40px}
+      .stats-bar{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0}
+      .stat{padding:24px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+      .stat:nth-child(odd){border-right:1px solid rgba(255,255,255,.12)}
+      .stat-div{display:none}
+      .stat-n{font-size:44px}
+      .cta-section{padding:100px 24px}
+      .cta-btns{flex-direction:column;align-items:center}
+      .svc-card{padding:36px 28px}
+    }
+
+    /* ── Phone (≤ 600px) ── */
+    @media(max-width:600px){
+      .hero{padding:0 20px 56px;min-height:100svh}
+      .hero h1{font-size:clamp(52px,16vw,80px);letter-spacing:-1px}
+      .hero-eyebrow{font-size:10px;letter-spacing:3px;margin-bottom:20px}
+      .hero-desc{font-size:15px}
+      .hero-ctas{flex-direction:column;align-items:flex-start}
+      .btn-fill,.btn-ghost{padding:16px 32px;font-size:12px}
+      .section{padding:64px 20px}
+      .s-title{font-size:clamp(42px,12vw,64px)}
+      .services-grid{grid-template-columns:1fr}
+      .portfolio-grid{grid-template-columns:1fr}
+      .price-card{padding:36px 28px}
+      .price-val{font-size:60px}
+      .cta-section h2{font-size:clamp(48px,14vw,80px)}
+      .cta-section{padding:80px 20px}
+      .ft-links-wrap{flex-direction:column;gap:32px}
+      .ft-bottom{flex-direction:column;gap:16px;text-align:center}
+      .stats-bar{grid-template-columns:1fr 1fr}
+      .t-card{padding:36px 24px}
+      .svc-card{padding:32px 24px}
+      .marquee-item{font-size:12px;padding:0 24px;gap:24px}
+    }
+
+    /* ── Small phone (≤ 390px) ── */
+    @media(max-width:390px){
+      .hero h1{font-size:clamp(44px,14vw,64px)}
+      nav{padding:16px 20px}
+      .section{padding:56px 16px}
+      .price-val{font-size:52px}
+    }
   </style>
 </head>
 <body>
   <div id="cur"></div>
   <div id="cur-ring"></div>
+
+  <!-- Mobile Menu Overlay -->
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#portfolio" class="mobile-link">Portfólio</a>
+    <a href="#services"  class="mobile-link">Serviços</a>
+    <a href="#pricing"   class="mobile-link">Preços</a>
+    <a href="#contact"   class="mobile-link">Contato</a>
+    <a href="#pricing"   class="mobile-cta">Agendar Sessão</a>
+  </div>
 
   <nav>
     <a href="#" class="logo-mark">
@@ -173,6 +263,9 @@
       <li><a href="#contact">Contato</a></li>
     </ul>
     <a href="#pricing" class="nav-btn" id="nav-btn">Agendar Sessão</a>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
   </nav>
 
   <section class="hero" id="hero">
@@ -501,6 +594,24 @@
     const bg = document.querySelector('.hero-bg');
     if(bg) bg.style.transform=`translateY(${window.scrollY*.22}px)`;
   },{passive:true});
+
+  // ─── Hamburger Menu ───────────────────────────────────────────────────────
+  const hamburger  = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobile-menu');
+
+  function toggleMenu(open){
+    hamburger.classList.toggle('open', open);
+    mobileMenu.classList.toggle('open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+
+  hamburger.addEventListener('click', ()=> toggleMenu(!mobileMenu.classList.contains('open')));
+
+  document.querySelectorAll('.mobile-link, .mobile-cta').forEach(link=>{
+    link.addEventListener('click', ()=> toggleMenu(false));
+  });
+
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') toggleMenu(false); });
 
   init();
   </script>
